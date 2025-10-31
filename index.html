@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volley • Rotazioni R1–R6 per ID</title>
+  <style>
+    :root{
+      --bg:#0d1015; --panel:#141922; --muted:#98a2ad; --text:#e9eef4; --acc:#5ac8fa;
+      --ok:#3ddc97; --warn:#ffb020; --danger:#ef476f; --line:#273041; --card:#19202b;
+      --court:#1d2431; --net:#a6adb7; --shadow:0 10px 30px rgba(0,0,0,.3);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b0f15,#0d1015 30%,#0b0f15);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial}
+    header{position:sticky;top:0;z-index:10;background:#0e131aee;border-bottom:1px solid var(--line);backdrop-filter:saturate(1.2) blur(6px)}
+    header .wrap{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+    h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+    .tag{font-size:12px;color:#b7c1cc;border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+
+    main{max-width:1100px;margin:18px auto;padding:0 16px 80px;display:grid;gap:16px}
+
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .panel .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .panel .bd{padding:14px 16px}
+
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .grow{flex:1 1 260px}
+    label{display:block;font-size:12px;color:var(--muted);margin:8px 0 6px}
+    input[type="text"], input[type="number"], select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+    input::placeholder{color:#7f8a96}
+    .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+    .btn.primary{background:linear-gradient(180deg,#66d4ff,#48c0f3);color:#03121c;border-color:#0b4b69;font-weight:700}
+    .btn.good{background:linear-gradient(180deg,#54e1ad,#3cd495);color:#042116;border-color:#08784f;font-weight:700}
+    .btn.small{padding:6px 10px;border-radius:10px;font-size:12px}
+    .pill{font:12px/1.1 system-ui; padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#c6d0db}
+
+    .hint{font-size:12px;color:#b8c2cc}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .danger{color:var(--danger)}
+
+    .grid{display:grid;gap:12px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:850px){.g2{grid-template-columns:1fr}}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:10px;cursor:pointer;font-weight:600}
+    .tab[aria-selected="true"]{background:linear-gradient(180deg,#293242,#1f2837);outline:2px solid #2f394b}
+    .rot-form{display:none}
+    .rot-form[aria-hidden="false"]{display:grid}
+
+    /* Court */
+    .court-wrap{display:grid;grid-template-columns:1fr;gap:16px}
+    .score{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+    .score .team{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:260px}
+    .score .team .name{font-weight:700}
+    .score .team .pts{font-size:28px;font-weight:800}
+    .serve{width:10px;height:10px;border-radius:99px;background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.2)}
+
+    .court{position:relative;background:var(--court);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .half{display:grid;grid-template-rows:auto 1fr;gap:10px}
+    .half + .half{margin-top:16px;}
+    .team-hd{display:flex;align-items:center;justify-content:space-between}
+
+    .net{position:absolute;left:16px;right:16px;top:50%;height:6px;background:repeating-linear-gradient(90deg,#e2e6eb 0 6px,#aab3bd 6px 10px);border-top:1px solid #c2c8cf;border-bottom:1px solid #8893a0;opacity:.9;transform:translateY(-50%);border-radius:2px}
+
+    .six{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,110px);gap:10px}
+    .cell{position:relative;background:linear-gradient(180deg,#202938,#1b2330);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
+    .pos{position:absolute;top:6px;left:8px;font-size:11px;color:#9fb1c3;background:#0b1119cc;padding:2px 6px;border-radius:8px;border:1px solid #253146}
+    .who{font-weight:700}
+    .role{font-size:12px;color:#b7c1cc}
+    .stats{display:flex;gap:8px;font-size:12px;color:#cfd7e0}
+    .stats .label{color:#9fb1c3}
+    .missing{outline:2px dashed #f39;border-color:#f39}
+
+    .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+    dialog{border:none;border-radius:16px;background:#121824;color:var(--text);padding:18px 16px;box-shadow:var(--shadow)}
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Volley • Rotazioni R1–R6 per ID</h1>
+      <span class="tag">Gestione Squadra A / B • servizio, side‑out, punteggio</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Data Source Panel -->
+    <section class="panel" id="dataPanel">
+      <div class="hd">
+        <strong>Sorgente giocatori</strong>
+        <div id="dsStatus" class="pill">In attesa…</div>
+      </div>
+      <div class="bd">
+        <div class="row">
+          <div class="grow">
+            <label>Autocarica <code>players.json</code> (stessa cartella)</label>
+            <button class="btn" id="btnLoadDefault">Ricarica players.json</button>
+            <p class="hint">Se presente, viene caricato automaticamente all'avvio. In alternativa importa un file esterno JSON/XLSX (colonne: ID, FullName, Role, ATK, BLK, DEF, SET, SERV).</p>
+          </div>
+          <div>
+            <label>Carica JSON / Excel</label>
+            <input type="file" id="fileInput" accept=".json,.xlsx,.xls" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rotations setup R1..R6 -->
+    <section class="panel" id="rotPanel">
+      <div class="hd"><strong>Rotazioni (R1–R6) per Squadra A & B</strong><span class="hint">Compila gli ID per <b>tutte le 6 rotazioni</b>, poi <b>Salva</b>.</span></div>
+      <div class="bd grid g2">
+        <!-- Team A -->
+        <fieldset class="panel" style="margin:0">
+          <div class="hd"><strong>Squadra A</strong></div>
+          <div class="bd">
+            <div class="tabs" id="tabsA"></div>
+            <div id="formsA"></div>
+          </div>
+        </fieldset>
+        <!-- Team B -->
+        <fieldset class="panel" style="margin:0">
+          <div class="hd"><strong>Squadra B</strong></div>
+          <div class="bd">
+            <div class="tabs" id="tabsB"></div>
+            <div id="formsB"></div>
+          </div>
+        </fieldset>
+        <div class="bar">
+          <button class="btn primary" id="btnSave">Salva rotazioni</button>
+          <button class="btn" id="btnClearLS">Reset locale</button>
+          <span class="hint">Dopo il salvataggio verrà chiesto chi inizia al servizio.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Court & Controls -->
+    <section class="panel" id="playPanel" style="display:none">
+      <div class="hd">
+        <strong>Campo e gestione set</strong>
+        <div class="bar">
+          <span class="pill">Rotazione A: <b id="rotA">R1</b></span>
+          <span class="pill">Rotazione B: <b id="rotB">R1</b></span>
+        </div>
+      </div>
+      <div class="bd court-wrap">
+        <div class="score">
+          <div class="team" id="teamABox">
+            <span class="serve" id="serveA" hidden></span>
+            <span class="name">Squadra A</span>
+            <button class="btn small good" id="plusA">+1</button>
+            <span class="pts" id="ptsA">0</span>
+            <button class="btn small" id="soA">Side‑Out A</button>
+          </div>
+          <div class="team" id="teamBBox">
+            <span class="serve" id="serveB" hidden></span>
+            <span class="name">Squadra B</span>
+            <button class="btn small good" id="plusB">+1</button>
+            <span class="pts" id="ptsB">0</span>
+            <button class="btn small" id="soB">Side‑Out B</button>
+          </div>
+        </div>
+
+        <div class="court">
+          <div class="net" aria-hidden="true"></div>
+
+          <!-- Team A (sopra) -->
+          <div class="half">
+            <div class="team-hd"><strong>Squadra A</strong><span class="hint">Sopra • Da sinistra: SLD, SLC, SLS / sotto: FS, FC, FD</span></div>
+            <div class="six" id="sixA">
+              <!-- Top row: SLD, SLC, SLS -->
+              <div class="cell" data-pos="SLD"><span class="pos">SLD</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="SLC"><span class="pos">SLC</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="SLS"><span class="pos">SLS</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <!-- Bottom row: FS, FC, FD (sotto SLS = FS; sotto SLC = FC; sotto SLD = FD) -->
+              <div class="cell" data-pos="FS"><span class="pos">FS</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="FC"><span class="pos">FC</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="FD"><span class="pos">FD</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+            </div>
+          </div>
+
+          <!-- Team B (sotto) -->
+          <div class="half">
+            <div class="team-hd"><strong>Squadra B</strong><span class="hint">Sotto • Da sinistra: FS, FC, FD / sotto: SLS, SLC, SLD</span></div>
+            <div class="six" id="sixB">
+              <!-- Top row: FS, FC, FD -->
+              <div class="cell" data-pos="FS"><span class="pos">FS</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="FC"><span class="pos">FC</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="FD"><span class="pos">FD</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <!-- Bottom row: SLS, SLC, SLD (sotto FS=SLS, sotto FC=SLC, sotto FD=SLD) -->
+              <div class="cell" data-pos="SLS"><span class="pos">SLS</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="SLC"><span class="pos">SLC</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+              <div class="cell" data-pos="SLD"><span class="pos">SLD</span><div class="who"></div><div class="role"></div><div class="stats"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog: service chooser -->
+  <dialog id="dlgServe">
+    <form method="dialog">
+      <h3 style="margin:0 0 10px">Chi inizia con il servizio?</h3>
+      <div class="row">
+        <button class="btn good" value="A">Inizia A</button>
+        <button class="btn good" value="B">Inizia B</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+  // Data & state
+  let playersMap = {}; // { idString: { ID, FullName, Role, ATK, BLK, DEF, SET, SERV } }
+  const POSITIONS = ["SLS","SLC","SLD","FD","FC","FS"]; // ordine canonico
+  const POS_FORM_ORDER = ["SLS","SLC","SLD","FS","FC","FD"]; // per i form
+  const LS_KEY = "volley_rotazioni_mgr_v2";
+
+  const state = {
+    A:{ rotations: Array.from({length:6}, ()=>Array(6).fill(null)), idx:0, pts:0 },
+    B:{ rotations: Array.from({length:6}, ()=>Array(6).fill(null)), idx:0, pts:0 },
+    serving:"A" // or "B"
+  };
+
+  // UI refs
+  const dsStatus = document.getElementById("dsStatus");
+  const btnLoadDefault = document.getElementById("btnLoadDefault");
+  const fileInput = document.getElementById("fileInput");
+  const btnSave = document.getElementById("btnSave");
+  const btnClearLS = document.getElementById("btnClearLS");
+
+  const playPanel = document.getElementById("playPanel");
+  const rotA = document.getElementById("rotA");
+  const rotB = document.getElementById("rotB");
+  const sixA = document.getElementById("sixA");
+  const sixB = document.getElementById("sixB");
+  const ptsA = document.getElementById("ptsA");
+  const ptsB = document.getElementById("ptsB");
+  const serveA = document.getElementById("serveA");
+  const serveB = document.getElementById("serveB");
+  const plusA = document.getElementById("plusA");
+  const plusB = document.getElementById("plusB");
+  const soA = document.getElementById("soA");
+  const soB = document.getElementById("soB");
+  const dlgServe = document.getElementById("dlgServe");
+
+  const tabsA = document.getElementById('tabsA');
+  const tabsB = document.getElementById('tabsB');
+  const formsA = document.getElementById('formsA');
+  const formsB = document.getElementById('formsB');
+
+  // Build Rotations Forms (R1..R6) for A & B
+  function buildTabs(container, team){
+    for(let r=1;r<=6;r++){
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.textContent = 'R'+r; b.setAttribute('role','tab');
+      b.dataset.team = team; b.dataset.rot = String(r);
+      b.addEventListener('click', ()=>showRotForm(team, r));
+      container.appendChild(b);
+    }
+  }
+  function buildForms(container, team){
+    for(let r=1;r<=6;r++){
+      const wrap = document.createElement('div');
+      wrap.className = 'rot-form grid g3';
+      wrap.id = `form_${team}_R${r}`; wrap.setAttribute('aria-hidden','true');
+      POS_FORM_ORDER.forEach(pos=>{
+        const box = document.createElement('div');
+        box.className = 'grow';
+        box.innerHTML = `
+          <label>${pos} · ID giocatore (R${r})</label>
+          <input inputmode="numeric" pattern="[0-9., ]*" type="text" id="in_${team}_R${r}_${pos}" placeholder="es. 29" />
+          <small class="hint" id="h_${team}_R${r}_${pos}">Nome/ruolo appariranno se l'ID esiste.</small>
+        `;
+        const input = box.querySelector('input');
+        input.addEventListener('input', ()=>showHint(team, r, pos, input.value.trim()));
+        wrap.appendChild(box);
+      });
+      container.appendChild(wrap);
+    }
+  }
+  function showRotForm(team, r){
+    const tabs = team==='A'?tabsA:tabsB;
+    const forms = team==='A'?formsA:formsB;
+    Array.from(tabs.children).forEach((el,i)=>{
+      el.setAttribute('aria-selected', (i+1)===r ? 'true':'false');
+    });
+    Array.from(forms.children).forEach((el,i)=>{
+      el.setAttribute('aria-hidden', (i+1)===r ? 'false':'true');
+    });
+  }
+
+  function showHint(team,r,pos,val){
+    const h = document.getElementById(`h_${team}_R${r}_${pos}`);
+    const id = sanitizeId(val);
+    if(!id){ h.textContent = '—'; return; }
+    const p = playersMap[id];
+    if(!p){ h.innerHTML = `<span class="danger">ID ${id} non trovato</span>`; return; }
+    h.innerHTML = `${p.FullName} <span class="pill">${p.Role}</span>`;
+  }
+
+  function sanitizeId(v){
+    if(!v) return null;
+    const n = Number(String(v).replace(',', '.'));
+    if(Number.isNaN(n)) return null;
+    return String(Math.trunc(n));
+  }
+
+  // Loading players
+  async function loadDefaultPlayers(){
+    try{
+      dsStatus.textContent = 'Caricamento players.json…';
+      const res = await fetch('players.json', {cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const raw = await res.json();
+      ingestPlayers(raw);
+      dsStatus.innerHTML = '<span class="ok">players.json caricato</span>';
+    }catch(err){
+      console.warn('Default load failed', err);
+      dsStatus.innerHTML = '<span class="warn">players.json non trovato • usa Importa</span>';
+    }
+  }
+
+  function ingestPlayers(raw){
+    const map = {};
+    if(Array.isArray(raw)){
+      raw.forEach(p=>{ if(!p) return; const idKey = String(Math.trunc(Number(p.ID))); map[idKey] = p; });
+    }else if(typeof raw === 'object' && raw){
+      Object.values(raw).forEach(p=>{ if(!p) return; const idKey = String(Math.trunc(Number(p.ID))); map[idKey] = p; });
+    }
+    playersMap = map;
+  }
+
+  // File import (JSON / XLSX)
+  fileInput.addEventListener('change', async (e)=>{
+    const file = e.target.files?.[0];
+    if(!file) return;
+    const name = file.name.toLowerCase();
+    if(name.endsWith('.json')){
+      const txt = await file.text();
+      const json = JSON.parse(txt);
+      ingestPlayers(json);
+      dsStatus.innerHTML = `<span class="ok">${file.name} caricato</span>`;
+    }else if(name.endsWith('.xlsx') || name.endsWith('.xls')){
+      if(typeof XLSX === 'undefined'){
+        dsStatus.innerHTML = '<span class="warn">Per Excel serve la libreria XLSX (caricata da CDN). Riprova.</span>';
+        await ensureXLSX();
+        if(typeof XLSX === 'undefined') return;
+      }
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {defval:null});
+      ingestPlayers(rows);
+      dsStatus.innerHTML = `<span class="ok">${file.name} caricato</span>`;
+    }else{
+      dsStatus.innerHTML = '<span class="danger">Formato non supportato</span>';
+    }
+  });
+
+  async function ensureXLSX(){
+    return new Promise((resolve)=>{
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload = ()=>resolve(); s.onerror = ()=>resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  // Save rotations (R1..R6 per team)
+  btnSave.addEventListener('click', ()=>{
+    const rotsA = readTeamForms('A');
+    const rotsB = readTeamForms('B');
+    if(!rotsA || !rotsB){ return; }
+    state.A.rotations = rotsA; state.A.idx = 0; state.A.pts = 0;
+    state.B.rotations = rotsB; state.B.idx = 0; state.B.pts = 0;
+
+    saveLS();
+    updateCourt();
+
+    // Ask who serves first
+    if(typeof dlgServe.showModal === 'function'){
+      dlgServe.showModal();
+      dlgServe.addEventListener('close', ()=>{
+        const val = dlgServe.returnValue === 'B' ? 'B' : 'A';
+        state.serving = val; updateServingUI(); saveLS();
+      }, {once:true});
+    }else{
+      const who = confirm('Inizia al servizio la Squadra A? (Annulla = Squadra B)');
+      state.serving = who ? 'A' : 'B'; updateServingUI(); saveLS();
+    }
+    document.getElementById('playPanel').style.display = '';
+  });
+
+  function readTeamForms(team){
+    const rots = [];
+    for(let r=1;r<=6;r++){
+      const arr = [
+        sanitizeId(document.getElementById(`in_${team}_R${r}_SLS`).value),
+        sanitizeId(document.getElementById(`in_${team}_R${r}_SLC`).value),
+        sanitizeId(document.getElementById(`in_${team}_R${r}_SLD`).value),
+        sanitizeId(document.getElementById(`in_${team}_R${r}_FD`).value),
+        sanitizeId(document.getElementById(`in_${team}_R${r}_FC`).value),
+        sanitizeId(document.getElementById(`in_${team}_R${r}_FS`).value)
+      ];
+      if(arr.some(v=>!v)){
+        alert(`Compila tutti gli ID per ${team} in R${r}.`);
+        return null;
+      }
+      rots.push(arr);
+    }
+    return rots;
+  }
+
+  btnClearLS.addEventListener('click', ()=>{
+    localStorage.removeItem(LS_KEY);
+    location.reload();
+  });
+
+  // Score & side-out
+  plusA.addEventListener('click', ()=>addPoint('A'));
+  plusB.addEventListener('click', ()=>addPoint('B'));
+  soA.addEventListener('click', ()=>doSideOut('A'));
+  soB.addEventListener('click', ()=>doSideOut('B'));
+
+  function addPoint(team){
+    if(team !== 'A' && team !== 'B') return;
+    state[team].pts++;
+    // Se segna la ricezione -> side-out
+    if(state.serving !== team){
+      doSideOut(team);
+    }
+    renderScore(); saveLS();
+  }
+
+  function doSideOut(team){
+    // Avanza rotazione e assegna servizio
+    state[team].idx = (state[team].idx + 1) % 6;
+    state.serving = team;
+    updateServingUI();
+    updateCourt();
+    saveLS();
+  }
+
+  // Mapping: ID per posizione nella rotazione corrente
+  function playerAt(team, posLabel){
+    const order = POSITIONS;
+    const t = state[team];
+    const r = t.rotations[t.idx] || [];
+    const base = order.indexOf(posLabel);
+    if(base === -1) return null;
+    return r[base];
+  }
+
+  function updateCourt(){
+    document.getElementById('rotA').textContent = 'R' + ((state.A.idx % 6)+1);
+    document.getElementById('rotB').textContent = 'R' + ((state.B.idx % 6)+1);
+    renderScore();
+    fillSix('A', sixA);
+    fillSix('B', sixB);
+  }
+
+  function renderScore(){
+    ptsA.textContent = String(state.A.pts);
+    ptsB.textContent = String(state.B.pts);
+  }
+
+  function updateServingUI(){
+    serveA.hidden = state.serving !== 'A';
+    serveB.hidden = state.serving !== 'B';
+  }
+
+  function fillSix(team, container){
+    const cells = container.querySelectorAll('.cell');
+    cells.forEach(cell=>{
+      const label = cell.getAttribute('data-pos');
+      const id = playerAt(team, label);
+      const who = cell.querySelector('.who');
+      const role = cell.querySelector('.role');
+      const stats = cell.querySelector('.stats');
+
+      if(!id){
+        cell.classList.add('missing');
+        who.textContent = '—'; role.textContent = ''; stats.textContent = '';
+        return;
+      }
+      const p = playersMap[String(id)];
+      if(!p){
+        cell.classList.add('missing');
+        who.textContent = `ID ${id} (non trovato)`; role.textContent = ''; stats.textContent = '';
+        return;
+      }
+      cell.classList.remove('missing');
+      who.textContent = p.FullName;
+      role.textContent = `Ruolo: ${p.Role}`;
+      const att = `${fmt(p.ATK)}/${fmt(p.SET)}`;
+      const dif = `${fmt(p.BLK)}/${fmt(p.DEF)}/${fmt(p.SERV)}`;
+      stats.innerHTML = `<span class="label">F.ATT</span> ${att} &nbsp;•&nbsp; <span class="label">F.DIF</span> ${dif}`;
+    });
+  }
+
+  function fmt(n){
+    const x = Number(n||0);
+    return Number.isInteger(x) ? x : (Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : x.toFixed(1));
+  }
+
+  // LocalStorage persistence (+ migrazione dal vecchio formato)
+  function saveLS(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  function loadLS(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return false;
+      const s = JSON.parse(raw);
+      if(!s || !s.A || !s.B) return false;
+      Object.assign(state.A, s.A);
+      Object.assign(state.B, s.B);
+      state.serving = s.serving || 'A';
+      // Pre-fill forms da stato salvato
+      setFormsFromState('A');
+      setFormsFromState('B');
+      document.getElementById('playPanel').style.display = '';
+      updateServingUI();
+      updateCourt();
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function setFormsFromState(team){
+    const rots = state[team].rotations || [];
+    for(let r=1;r<=6;r++){
+      const arr = rots[r-1] || [];
+      const map = { SLS:arr[0], SLC:arr[1], SLD:arr[2], FD:arr[3], FC:arr[4], FS:arr[5] };
+      POS_FORM_ORDER.forEach(pos=>{
+        const el = document.getElementById(`in_${team}_R${r}_${pos}`);
+        if(el){ el.value = map[pos] ?? ''; showHint(team,r,pos,el.value); }
+      });
+    }
+  }
+
+  // Init UI
+  function init(){
+    buildTabs(tabsA,'A'); buildTabs(tabsB,'B');
+    buildForms(formsA,'A'); buildForms(formsB,'B');
+    showRotForm('A',1); showRotForm('B',1);
+  }
+
+  // Events
+  btnLoadDefault.addEventListener('click', loadDefaultPlayers);
+
+  // Boot
+  init();
+  loadDefaultPlayers();
+  const hadLS = loadLS();
+  // Se non c'è LS, mostra i form R1
+  if(!hadLS){ showRotForm('A',1); showRotForm('B',1); }
+  </script>
+</body>
+</html>
